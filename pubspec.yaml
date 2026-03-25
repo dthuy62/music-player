@@ -39,3 +39,4 @@ flutter:
   assets:
     - assets/lyrics.xml
     - assets/beat.mp3
+    - assets/vinyl-icon-music.png

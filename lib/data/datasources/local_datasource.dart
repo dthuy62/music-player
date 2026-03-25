@@ -7,7 +7,19 @@ import 'package:xml/xml.dart';
 typedef RawWord = ({String text, int startMs});
 
 abstract class LocalDatasource {
+  Future<Either<DataSourceError, SongInfo>> loadSong();
+
   Future<Either<DataSourceError, List<LyricLine>>> loadLyrics();
+  Future<Either<DataSourceError, Unit>> loadAudio();
+  Future<Either<DataSourceError, Unit>> playAudio();
+  Future<Either<DataSourceError, Unit>> pauseAudio();
+  Future<Either<DataSourceError, Unit>> stopAudio();
+  Future<Either<DataSourceError, Unit>> resumeAudio();
+  Future<Either<DataSourceError, Unit>> seekAudio(Duration position);
+
+  Stream<Duration> get positionStream;
+  Stream<Duration?> get durationStream;
+  Stream<PlayerState> get playerStateStream;
 }
 
 class LocalDatasourceImpl implements LocalDatasource {
@@ -22,8 +34,30 @@ class LocalDatasourceImpl implements LocalDatasource {
       final lines = _optimizedParseLyrics(xmlString);
       return Right(lines);
     } on Exception catch (e) {
-      return Left(DataSourceError.loadLyricsFailed(exception: e));
+      return Left(.loadLyricsFailed(exception: e));
     }
+  }
+
+  @override
+  Future<Either<DataSourceError, SongInfo>> loadSong() async {
+    final lyricsResult = await loadLyrics();
+    final lyrics = lyricsResult.getOrNull();
+    if (lyrics == null) {
+      return lyricsResult.fold(Left.new, (_) => throw StateError(''));
+    }
+
+    final audioResult = await loadAudio();
+    if (audioResult.isLeft) {
+      return audioResult.fold(Left.new, (_) => throw StateError(''));
+    }
+
+    return Right(
+      SongInfo(
+        lyrics: lyrics,
+        artistName: 'Quang Lê',
+        songName: 'Về Đâu Mái Tóc Người Thương',
+      ),
+    );
   }
 
   List<LyricLine> _optimizedParseLyrics(String input) {
@@ -123,48 +157,72 @@ class LocalDatasourceImpl implements LocalDatasource {
     return lines;
   }
 
+  @override
   Future<Either<DataSourceError, Unit>> loadAudio() async {
     try {
       await _audioPlayer.setAsset('assets/beat.mp3');
       return const Right(unit);
     } on Exception catch (e) {
-      return Left(DataSourceError.loadAudioFailed(exception: e));
+      return Left(.loadAudioFailed(exception: e));
     }
   }
 
+  @override
   Future<Either<DataSourceError, Unit>> playAudio() async {
     try {
       await _audioPlayer.play();
       return const Right(unit);
     } on Exception catch (e) {
-      return Left(DataSourceError.audioPlayerFailed(exception: e));
+      return Left(.audioPlayerFailed(exception: e));
     }
   }
 
+  @override
   Future<Either<DataSourceError, Unit>> stopAudio() async {
     try {
       await _audioPlayer.stop();
       return const Right(unit);
     } on Exception catch (e) {
-      return Left(DataSourceError.audioPlayerFailed(exception: e));
+      return Left(.audioPlayerFailed(exception: e));
     }
   }
 
+  @override
   Future<Either<DataSourceError, Unit>> pauseAudio() async {
     try {
       await _audioPlayer.pause();
       return const Right(unit);
     } on Exception catch (e) {
-      return Left(DataSourceError.audioPlayerFailed(exception: e));
+      return Left(.audioPlayerFailed(exception: e));
     }
   }
 
+  @override
   Future<Either<DataSourceError, Unit>> resumeAudio() async {
     try {
       await _audioPlayer.play();
       return const Right(unit);
     } on Exception catch (e) {
-      return Left(DataSourceError.audioPlayerFailed(exception: e));
+      return Left(.audioPlayerFailed(exception: e));
     }
   }
+
+  @override
+  Future<Either<DataSourceError, Unit>> seekAudio(Duration position) async {
+    try {
+      await _audioPlayer.seek(position);
+      return const Right(unit);
+    } on Exception catch (e) {
+      return Left(.audioPlayerFailed(exception: e));
+    }
+  }
+
+  @override
+  Stream<Duration> get positionStream => _audioPlayer.positionStream;
+
+  @override
+  Stream<Duration?> get durationStream => _audioPlayer.durationStream;
+
+  @override
+  Stream<PlayerState> get playerStateStream => _audioPlayer.playerStateStream;
 }

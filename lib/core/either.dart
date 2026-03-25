@@ -1,4 +1,3 @@
-// ─── Unit type ───────────────────────────────────────────
 final class Unit {
   const Unit._();
   @override
@@ -7,7 +6,6 @@ final class Unit {
 
 const unit = Unit._();
 
-// ─── Either ──────────────────────────────────────────────
 sealed class Either<L, R> {
   const Either();
 
