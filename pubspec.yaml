@@ -1,0 +1,41 @@
+name: music_player
+description: A Very Good Project created by Very Good CLI.
+version: 1.0.0+1
+publish_to: none
+
+environment:
+  sdk: ^3.11.0
+  flutter: ^3.41.0
+
+dependencies:
+  bloc: ^9.2.0
+  flutter:
+    sdk: flutter
+  flutter_bloc: ^9.1.1
+  flutter_localizations:
+    sdk: flutter
+  intl: ^0.20.2
+  get_it: ^9.2.1
+  freezed: ^3.2.5
+  freezed_annotation: ^3.1.0
+  json_annotation: ^4.11.0
+  xml: ^6.6.1
+  just_audio: ^0.10.5
+
+dev_dependencies:
+  bloc_lint: ^0.4.0
+  bloc_test: ^10.0.0
+  bloc_tools: ^0.1.0-dev.23
+  flutter_test:
+    sdk: flutter
+  mocktail: ^1.0.4
+  very_good_analysis: ^10.2.0
+  build_runner: ^2.13.1
+  json_serializable: ^6.13.1
+
+flutter:
+  generate: true
+  uses-material-design: true
+  assets:
+    - assets/lyrics.xml
+    - assets/beat.mp3
